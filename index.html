@@ -865,7 +865,7 @@ function draw2d(){
 let ac=null,musicGain,motors=[],introGain,introBuf=null,introNode=null,nextNote=0,beat=0;
 const introOpen=()=>$('#intro').style.display!=='none';
 function startAudio(){
- if(ac){if(ac.state==='suspended')ac.resume();return}
+ if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}
  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
  try{ac=new A()}catch(e){return}
  musicGain=ac.createGain();musicGain.gain.value=.12;musicGain.connect(ac.destination);
@@ -956,7 +956,10 @@ function tick(){
  motors.forEach((m,i)=>{const r=i?M.ai:M.me,level=r&&M.running&&M.t>5?(Math.abs(r.l)+Math.abs(r.r))/2:0;
   m.g.gain.setTargetAtTime(S.sound&&level&&!document.hidden?.012+level*.02:0,ac.currentTime,.05);
   m.o.forEach((o,n)=>o.frequency.setTargetAtTime((70+level*190)*(n?1.5:1),ac.currentTime,.08))})}
-addEventListener('pointerdown',startAudio);addEventListener('keydown',startAudio);
+// phones only allow sound when the finger lifts, so listen for that too
+for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,startAudio,true);
+// iPhone: play even when the ring/silent switch is on silent
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 
 /* ---------- movement effects ---------- */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
