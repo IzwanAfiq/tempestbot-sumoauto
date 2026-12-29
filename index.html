@@ -295,7 +295,20 @@ function node(t,f={},s={},...c){
 const N=node;
 const basicLoop=(esc='fast',atk='fast',srch='slow')=>N('forever',{},{},[N('ifelse',{},{q:N('edge')},[N('escape',{p:esc})],[N('ifelse',{},{q:N('seen')},[N('attack',{p:atk})],[N('search',{p:srch})])])]);
 const head=()=>[N('start'),N('countdown')];
+// curve openings: turn away, follow the arc, and stop early if the front eyes find the rival or the white edge is near.
+// Times fit the default robot (medium motors, 2 motors): fast + slow wheels make a circle about 40 cm wide in about 5 s; a little fast + medium widens it.
+const curveEnds=s=>({q:N('or',{},{a:N('seen',{w:'front'}),b:N('or',{},{a:N('edge'),b:N('timeup',{s})})})});
+const arc=l=>N('motors',{l,r:'fast'});
 const PROGRAMS={
+ 'Full moon (full circle)':()=>[...head(),N('remark',{r:'1. turn right, away from the rival'}),N('spin',{d:'right',p:'fast',s:.3}),
+   N('remark',{r:'2. full circle until rival seen'}),N('until',{},curveEnds(6.8),[arc('slow'),N('wait',{s:.25}),arc('medium'),N('wait',{s:.05})]),
+   N('remark',{r:'3. find the rival and attack'}),basicLoop()],
+ 'Half moon (half circle)':()=>[...head(),N('remark',{r:'1. turn right, away from the rival'}),N('spin',{d:'right',p:'fast',s:.3}),
+   N('remark',{r:'2. half circle until rival seen'}),N('until',{},curveEnds(2.9),[arc('slow')]),
+   N('remark',{r:'3. find the rival and attack'}),basicLoop()],
+ 'Half curve (short curve)':()=>[...head(),N('remark',{r:'1. turn a little to the right'}),N('spin',{d:'right',p:'fast',s:.2}),
+   N('remark',{r:'2. short curve until rival seen'}),N('until',{},curveEnds(1.4),[arc('slow')]),
+   N('remark',{r:'3. find the rival and attack'}),basicLoop()],
  'Full TempestBot example':()=>[...head(),
    N('dip',{a:'ON',b:'ON',c:'ON',r:'Hunter'},{},[N('remark',{r:'see enemy = chase, else spin'}),basicLoop()]),
    N('dip',{a:'ON',b:'OFF',c:'OFF',r:'Crescent flank'},{},[N('crescent',{d:'left'}),basicLoop()]),
