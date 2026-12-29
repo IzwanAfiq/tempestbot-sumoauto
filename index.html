@@ -88,15 +88,23 @@ main{padding:12px}
 .weight{height:14px;background:#0c0602;border-radius:7px;overflow:hidden;margin:6px 0}
 .weight i{display:block;height:100%;background:var(--red)}
 .stat{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
-@media(max-width:860px){.garage{grid-template-columns:1fr}}
+.preview{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow:auto}
+body:has(#lockbar.show) .preview{top:70px;max-height:calc(100vh - 78px)}
+@media(max-width:860px){
+ .garage{display:flex;flex-direction:column}
+ .preview,body:has(#lockbar.show) .preview{display:contents}
+ .pvbox{position:sticky;top:0;order:-1;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+ body:has(#lockbar.show) .pvbox{top:96px}
+ #prev3d{height:28vh;min-height:150px}
+ #specs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}}
 </style>
 <section class="page" id="p-garage">
  <div class="row" style="margin-bottom:10px"><span>Customise:</span><button data-who="me">My TempestBot</button><button data-who="ai">AI Rival</button></div>
  <div class="garage">
   <div class="card" id="options"></div>
-  <div class="card">
-   <canvas id="prev3d" aria-label="3D preview of the robot"></canvas>
-   <div class="mute">Drag to turn the robot.</div>
+  <div class="card preview">
+   <div class="pvbox"><canvas id="prev3d" aria-label="3D preview of the robot"></canvas>
+   <div class="mute">Drag to turn the robot.</div></div>
    <div id="specs"></div>
   </div>
  </div>
